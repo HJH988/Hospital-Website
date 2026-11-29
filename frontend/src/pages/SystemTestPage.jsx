@@ -358,7 +358,7 @@ const SystemTestPage = () => {
     runTest('patientUpdate', async () => {
       const headers = getHeaders()
       let patientID = null
-
+      // Create a temporary patient to test the update functionality.
       try {
         const created = await createTemporaryPatient(headers)
 
@@ -379,9 +379,9 @@ const SystemTestPage = () => {
             body: JSON.stringify(updatedPatient),
           }
         )
-
+        // Read the response body as JSON.
         const updateData = await readResponse(updateResponse)
-
+        // Check for errors in the update response.
         if (!updateResponse.ok) {
           throw new Error(
             updateData.error ||
@@ -394,22 +394,22 @@ const SystemTestPage = () => {
           `${PATIENT_URL}/${patientID}`,
           { headers }
         )
-
+        // Read the response body as JSON.
         const readData = await readResponse(verifyResponse)
-
+        // Check for errors in the verification response.
         if (!verifyResponse.ok) {
           throw new Error(
             `Could not verify updated patient: HTTP ${verifyResponse.status}.`
           )
         }
-
+        // Verify that the updated values match what was sent in the update request.
         if (
           readData.name !== updatedPatient.name ||
           Number(readData.age) !== updatedPatient.age
         ) {
           throw new Error('Updated patient values were not saved correctly.')
         }
-
+        //  If we reach this point, the patient was updated and verified successfully.
         return {
           status: 'Passed',
           message: 'Patient information was updated and verified.',
