@@ -259,6 +259,8 @@ const SystemTestPage = () => {
   // --------------------------------------------------
   const testInvalidToken = () =>
     runTest('invalidToken', async () => {
+      // Attempt to access a protected endpoint using an invalid token.
+      // so const headers = getHeaders() is not used here, as we want to test an invalid token scenario.
       const response = await fetch(PATIENT_URL, {
         headers: {
           Authorization: 'Bearer invalid.test.token',
@@ -287,9 +289,11 @@ const SystemTestPage = () => {
   const testPatientCreate = () =>
     runTest('patientCreate', async () => {
       const headers = getHeaders()
+      // Create a temporary patient to test the creation endpoint.
       let patientID = null
 
       try {
+        // Create a temporary patient and store its ID for cleanup.
         const created = await createTemporaryPatient(headers)
 
         patientID = created.id
@@ -299,6 +303,7 @@ const SystemTestPage = () => {
           message: 'Patient was created successfully.',
         }
       } finally {
+        // Clean up the temporary patient after the test, regardless of success or failure.
         await cleanupTemporaryPatient(patientID, headers)
       }
     })
