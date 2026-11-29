@@ -320,32 +320,33 @@ const SystemTestPage = () => {
         const created = await createTemporaryPatient(headers)
 
         patientID = created.id
-
+        // Read the patient back from the backend to verify that it was created correctly.
         const response = await fetch(
           `${PATIENT_URL}/${patientID}`,
           { headers }
         )
-
+        // Read the response body as JSON.
         const data = await readResponse(response)
-
+        // Check for errors in the response.
         if (!response.ok) {
           throw new Error(
             data.error || `READ failed: HTTP ${response.status}.`
           )
         }
-
+        // Verify that the retrieved patient data matches the created data.
         if (
           String(data.id) !== String(patientID) ||
           data.name !== created.patient.name
         ) {
           throw new Error('Retrieved patient data did not match.')
         }
-
+        // If we reach this point, the patient was retrieved and verified successfully.
         return {
           status: 'Passed',
           message: 'Patient was retrieved and verified successfully.',
         }
       } finally {
+        // Clean up the temporary patient after the test, regardless of success or failure.
         await cleanupTemporaryPatient(patientID, headers)
       }
     })
