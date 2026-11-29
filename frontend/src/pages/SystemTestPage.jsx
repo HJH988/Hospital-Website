@@ -363,7 +363,7 @@ const SystemTestPage = () => {
         const created = await createTemporaryPatient(headers)
 
         patientID = created.id
-
+        // Prepare the updated patient data with new values.
         const updatedPatient = {
           ...created.patient,
           name: `${created.patient.name} Updated`,
@@ -426,7 +426,7 @@ const SystemTestPage = () => {
     runTest('patientDelete', async () => {
       const headers = getHeaders()
       let patientID = null
-
+      // Create a temporary patient to test the deletion functionality.
       try {
         const created = await createTemporaryPatient(headers)
 
@@ -440,9 +440,9 @@ const SystemTestPage = () => {
             headers,
           }
         )
-
+        // Read the response body as JSON.
         const deleteData = await readResponse(deleteResponse)
-
+        // Check for errors in the deletion response.
         if (!deleteResponse.ok) {
           throw new Error(
             deleteData.error ||
@@ -459,13 +459,13 @@ const SystemTestPage = () => {
           `${PATIENT_URL}/${deletedID}`,
           { headers }
         )
-
+        // Check that the response indicates the patient was not found.
         if (verifyResponse.status !== 404) {
           throw new Error(
             `Expected HTTP 404 after deletion, received HTTP ${verifyResponse.status}.`
           )
         }
-
+        // If we reach this point, the patient was deleted and its absence was verified successfully.
         return {
           status: 'Passed',
           message: 'Patient was deleted and its absence was verified.',
